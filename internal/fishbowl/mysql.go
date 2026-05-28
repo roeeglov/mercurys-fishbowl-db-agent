@@ -6,6 +6,7 @@ import (
 	"context"
 	"database/sql"
 	"fmt"
+	"math"
 	"time"
 
 	"github.com/go-sql-driver/mysql"
@@ -74,8 +75,19 @@ func (m *MySQL) Query(ctx context.Context, query string, params []interface{}) (
 	ctx, cancel := context.WithTimeout(ctx, m.queryTimeout)
 	defer cancel()
 
+	// JSON numbers arrive as float64; MySQL's prepared-statement protocol rejects a float for
+	// LIMIT/OFFSET (Error 1210). Coerce whole-number floats to int64 so `LIMIT ?` etc. work.
+	args := make([]interface{}, len(params))
+	for i, p := range params {
+		if f, ok := p.(float64); ok && !math.IsInf(f, 0) && f == math.Trunc(f) {
+			args[i] = int64(f)
+		} else {
+			args[i] = p
+		}
+	}
+
 	start := time.Now()
-	rows, err := m.db.QueryContext(ctx, query, params...)
+	rows, err := m.db.QueryContext(ctx, query, args...)
 	if err != nil {
 		return nil, err
 	}
