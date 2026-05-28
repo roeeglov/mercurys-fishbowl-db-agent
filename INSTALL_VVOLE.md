@@ -45,7 +45,7 @@ Do these on your Mac/PC where you're signed into the Cloudflare account that con
    ```
    cloudflared tunnel login                         # browser → pick the mercurysbook.com zone
    cloudflared tunnel create vvole-agent            # prints a <tunnel-id> + writes <tunnel-id>.json
-   cloudflared tunnel route dns vvole-agent vvole.agent.mercurysbook.com
+   cloudflared tunnel route dns vvole-agent vvole-agent.mercurysbook.com
    ```
 4. Hand the customer (securely): the **`.exe`**, the **`agent_token`**, the **MySQL password**, the
    tunnel **`<tunnel-id>.json`** credentials file, and the **`<tunnel-id>`** value.
@@ -104,7 +104,7 @@ tunnel credentials file Roee gave you at `C:\cloudflared\<tunnel-id>.json`. Crea
 tunnel: <tunnel-id>
 credentials-file: C:\cloudflared\<tunnel-id>.json
 ingress:
-  - hostname: vvole.agent.mercurysbook.com
+  - hostname: vvole-agent.mercurysbook.com
     service: http://127.0.0.1:7843
   - service: http_status:404
 ```
@@ -119,12 +119,12 @@ cloudflared --config C:\cloudflared\config.yml service install
 
 ## Verification (from any internet-connected machine)
 ```
-curl https://vvole.agent.mercurysbook.com/health/ping
+curl https://vvole-agent.mercurysbook.com/health/ping
 # → {"ok":true}
 ```
 Then, with the agent token, confirm Fishbowl reachability end-to-end:
 ```
-curl -H "X-Agent-Token: <token>" https://vvole.agent.mercurysbook.com/health
+curl -H "X-Agent-Token: <token>" https://vvole-agent.mercurysbook.com/health
 # → {"ok":true,"version":"0.1.0","checks":{"fishbowl_rest":{"reachable":true,...},
 #                                          "fishbowl_mysql":{"reachable":true,...}}}
 ```
